@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Refuerzo de Álgebra - 100 Preguntas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .score-positive {
+            color: #28a745;
+        }
+        
+        .score-negative {
+            color: #dc3545;
+        }
+        
+        .question-container {
+            padding: 30px;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .question-number {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .question-category {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 18px 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            background: white;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .option.correct {
+            border-color: #28a745;
+            background: #28a745;
+            color: white;
+        }
+        
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #dc3545;
+            color: white;
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+            display: block;
+        }
+        
+        .button-container {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .btn-next {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+        
+        .btn-next:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .final-results {
+            display: none;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .final-results h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        .final-score {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 30px 0;
+        }
+        
+        .results-details {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 1.2em;
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        
+        .btn-restart {
+            background: #28a745;
+            color: white;
+            padding: 20px 50px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .btn-restart:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Test de Refuerzo de Álgebra</h1>
+            <p>100 Preguntas | 3 puntos por acierto | -1 punto por fallo</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-label">Pregunta</div>
+                <div class="stat-value" id="currentQuestion">1</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Puntuación</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Correctas</div>
+                <div class="stat-value score-positive" id="correct">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Incorrectas</div>
+                <div class="stat-value score-negative" id="incorrect">0</div>
+            </div>
+        </div>
+        
+        <div class="question-container" id="questionContainer">
+            <div class="question-header">
+                <div class="question-number" id="questionNumber">Pregunta 1 de 100</div>
+                <div class="question-category" id="questionCategory"></div>
+            </div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="feedback" id="feedback"></div>
+            <div class="button-container">
+                <button class="btn btn-next" id="nextBtn" disabled>Siguiente Pregunta →</button>
+            </div>
+        </div>
+        
+        <div class="final-results" id="finalResults">
+            <h2>🎉 ¡Test Completado!</h2>
+            <div class="final-score" id="finalScore"></div>
+            <div class="results-details">
+                <div class="result-row">
+                    <span>Total de preguntas:</span>
+                    <span><strong>100</strong></span>
+                </div>
+                <div class="result-row">
+                    <span>Respuestas correctas:</span>
+                    <span id="finalCorrect" style="color: #28a745; font-weight: bold;"></span>
+                </div>
+                <div class="result-row">
+                    <span>Respuestas incorrectas:</span>
+                    <span id="finalIncorrect" style="color: #dc3545; font-weight: bold;"></span>
+                </div>
+                <div class="result-row">
+                    <span>Porcentaje de aciertos:</span>
+                    <span id="finalPercentage" style="color: #667eea; font-weight: bold;"></span>
+                </div>
+            </div>
+            <button class="btn btn-restart" onclick="location.reload()">🔄 Reiniciar Test</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // TRADUCCIÓN AL LENGUAJE ALGEBRAICO (15 preguntas)
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa algebraicamente: 'El doble de un número'?",
+                options: ["2 + x", "2x", "x²", "x/2"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'La mitad de un número más 3'?",
+                options: ["x/2 + 3", "2x + 3", "(x + 3)/2", "x + 3/2"],
+                correct: 0
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'El cuadrado de un número menos 5'?",
+                options: ["2x - 5", "x² - 5", "(x - 5)²", "x - 5²"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'El triple del siguiente de un número'?",
+                options: ["3x + 1", "3(x + 1)", "3x + 3", "(3 + x) + 1"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'Un número par'?",
+                options: ["x + 2", "2x", "x²", "x/2"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'Un número impar'?",
+                options: ["x + 1", "2x + 1", "x - 1", "2x - 1"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'El producto de un número por su anterior'?",
+                options: ["x(x - 1)", "x - (x - 1)", "x + (x - 1)", "x²- 1"],
+                correct: 0
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'La diferencia del cuadrado de un número y su doble'?",
+                options: ["x² - x²", "x² - 2x", "2x - x²", "(x - 2)²"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'El número de patas de x caballos e y gallinas'?",
+                options: ["x + y", "4x + 2y", "2x + 4y", "xy"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'La suma de tres números consecutivos'?",
+                options: ["x + x + x", "x + (x + 1) + (x + 2)", "3x", "x + 2 + 3"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'El cubo de un número'?",
+                options: ["3x", "x³", "x + 3", "3 + x"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'El anterior de un número'?",
+                options: ["x + 1", "x - 1", "1 - x", "-x"],
+                correct: 1
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'El triple de un número menos su mitad'?",
+                options: ["3x - x/2", "3x/2", "x/2 - 3x", "3 - x/2"],
+                correct: 0
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'La quinta parte de un número'?",
+                options: ["5x", "x - 5", "x/5", "x + 5"],
+                correct: 2
+            },
+            {
+                category: "Lenguaje Algebraico",
+                question: "¿Cómo se expresa: 'El doble del cuadrado de un número'?",
+                options: ["(2x)²", "2x²", "2 + x²", "x² + 2"],
+                correct: 1
+            },
+
+            // SUMAS Y RESTAS DE MONOMIOS (10 preguntas)
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: 3x + 5x",
+                options: ["8x", "8x²", "15x", "8"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: 7y - 2y",
+                options: ["5", "9y", "5y", "5y²"],
+                correct: 2
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: 4a² + 3a²",
+                options: ["7a²", "12a²", "7a⁴", "No se puede"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: 8m - 3m + m",
+                options: ["5m", "6m", "4m", "12m"],
+                correct: 1
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "¿Se pueden sumar 5x² y 3x?",
+                options: ["Sí, da 8x²", "Sí, da 8x³", "No, tienen distinta parte literal", "Sí, da 15x³"],
+                correct: 2
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: -6b + 9b",
+                options: ["3b", "-3b", "15b", "-15b"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: 12xy - 7xy",
+                options: ["5xy", "19xy", "5x²y²", "5"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: 2a + 3b + 5a",
+                options: ["10ab", "7a + 3b", "10a + 3b", "No se puede"],
+                correct: 1
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: -4x² + 10x² - x²",
+                options: ["5x²", "6x²", "-5x²", "5x⁶"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Monomios",
+                question: "Calcula: 8mn - 8mn",
+                options: ["16mn", "0", "-16mn", "64m²n²"],
+                correct: 1
+            },
+
+            // IDENTIFICAR PARTES DEL MONOMIO (10 preguntas)
+            {
+                category: "Partes del Monomio",
+                question: "En el monomio 5x³, ¿cuál es el coeficiente?",
+                options: ["5", "3", "x", "15"],
+                correct: 0
+            },
+            {
+                category: "Partes del Monomio",
+                question: "En el monomio -7y², ¿cuál es el grado?",
+                options: ["7", "-7", "2", "y"],
+                correct: 2
+            },
+            {
+                category: "Partes del Monomio",
+                question: "En el monomio 3ab², ¿cuál es la parte literal?",
+                options: ["3", "ab²", "ab", "3ab"],
+                correct: 1
+            },
+            {
+                category: "Partes del Monomio",
+                question: "¿Cuál es el grado del monomio 4x²y³?",
+                options: ["2", "3", "5", "6"],
+                correct: 2
+            },
+            {
+                category: "Partes del Monomio",
+                question: "En el monomio -m, ¿cuál es el coeficiente?",
+                options: ["0", "1", "-1", "m"],
+                correct: 2
+            },
+            {
+                category: "Partes del Monomio",
+                question: "¿Cuál es el grado del monomio 8?",
+                options: ["0", "1", "8", "No tiene"],
+                correct: 0
+            },
+            {
+                category: "Partes del Monomio",
+                question: "En el monomio 2x⁴y, ¿cuál es el coeficiente?",
+                options: ["2", "4", "2x⁴", "x⁴y"],
+                correct: 0
+            },
+            {
+                category: "Partes del Monomio",
+                question: "¿Son monomios semejantes 3x² y -5x²?",
+                options: ["No", "Sí", "Solo si son positivos", "Solo si tienen el mismo coeficiente"],
+                correct: 1
+            },
+            {
+                category: "Partes del Monomio",
+                question: "¿Cuál es el grado del monomio -6abc?",
+                options: ["1", "2", "3", "6"],
+                correct: 2
+            },
+            {
+                category: "Partes del Monomio",
+                question: "En el monomio 0,5x, ¿cuál es el coeficiente?",
+                options: ["0", "5", "0,5", "1"],
+                correct: 2
+            },
+
+            // SUMA Y RESTA DE POLINOMIOS SENCILLOS (10 preguntas)
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (3x + 2) + (5x + 1)",
+                options: ["8x + 3", "8x + 2", "15x + 2", "8x²+ 3"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (4y - 3) - (y - 1)",
+                options: ["3y - 4", "3y - 2", "5y - 4", "3y + 2"],
+                correct: 1
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (2x² + 3x) + (x² - 5x)",
+                options: ["3x² - 2x", "3x² + 8x", "3x⁴ - 2x", "2x² - 2x"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (5a + 2b) + (3a - b)",
+                options: ["8a + b", "8a + 3b", "15a + b", "8a - 2b"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (7m - 4) - (2m + 1)",
+                options: ["5m - 5", "5m - 3", "9m - 5", "5m + 3"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (x² + 2x + 1) + (x² - x - 3)",
+                options: ["2x² + x - 2", "2x² + 3x - 2", "x² + x - 2", "2x² + x + 4"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (3n + 5) - (n - 2)",
+                options: ["2n + 7", "2n + 3", "4n + 7", "2n - 3"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (2y² - y) + (3y² + 4y)",
+                options: ["5y² + 3y", "5y² - 5y", "6y⁴ + 3y", "5y² + y"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (6 - 2x) - (3 - x)",
+                options: ["3 - x", "9 - 3x", "3 - 3x", "3 + x"],
+                correct: 0
+            },
+            {
+                category: "Operaciones con Polinomios",
+                question: "Calcula: (a² + a) + (2a² - a + 1)",
+                options: ["3a² + 1", "3a² + 2a + 1", "3a⁴ + 1", "3a² - 2a + 1"],
+                correct: 0
+            },
+
+            // ELEMENTOS DEL POLINOMIO (8 preguntas)
+            {
+                category: "Elementos del Polinomio",
+                question: "En el polinomio 3x² - 5x + 7, ¿cuál es el término independiente?",
+                options: ["3", "-5", "7", "0"],
+                correct: 2
+            },
+            {
+                category: "Elementos del Polinomio",
+                question: "¿Cuál es el grado del polinomio 4x³ - 2x + 1?",
+                options: ["1", "2", "3", "4"],
+                correct: 2
+            },
+            {
+                category: "Elementos del Polinomio",
+                question: "¿Cuántos términos tiene el polinomio 5y² - 3y + 8?",
+                options: ["2", "3", "4", "5"],
+                correct: 1
+            },
+            {
+                category: "Elementos del Polinomio",
+                question: "En el polinomio -2a³ + 4a² - a + 6, ¿cuál es el coeficiente del término de grado 2?",
+                options: ["-2", "4", "-1", "6"],
+                correct: 1
+            },
+            {
+                category: "Elementos del Polinomio",
+                question: "¿Cuál es el término independiente de 2x³ - 5x²?",
+                options: ["2", "-5", "0", "No tiene"],
+                correct: 2
+            },
+            {
+                category: "Elementos del Polinomio",
+                question: "¿Cuál es el grado del polinomio 7 - 3m + 2m⁴?",
+                options: ["0", "1", "3", "4"],
+                correct: 3
+            },
+            {
+                category: "Elementos del Polinomio",
+                question: "En P(x) = x² - 3x + 2, ¿cuál es P(0)?",
+                options: ["0", "1", "2", "-3"],
+                correct: 2
+            },
+            {
+                category: "Elementos del Polinomio",
+                question: "¿Cuántos términos tiene el polinomio 5x?",
+                options: ["0", "1", "2", "5"],
+                correct: 1
+            },
+
+            // ELIMINAR PARÉNTESIS Y REDUCIR (12 preguntas)
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: 3 + (2x - 1)",
+                options: ["2x + 2", "2x + 4", "5x - 1", "2x - 4"],
+                correct: 0
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: 5x - (3x + 2)",
+                options: ["2x - 2", "2x + 2", "8x - 2", "8x + 2"],
+                correct: 0
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: 4 - (y - 3)",
+                options: ["-y + 7", "y + 7", "-y + 1", "y - 1"],
+                correct: 0
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: 2(x + 3)",
+                options: ["2x + 3", "2x + 6", "2x + 5", "x + 6"],
+                correct: 1
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: -3(a - 2)",
+                options: ["-3a - 6", "-3a + 6", "3a - 6", "-3a - 2"],
+                correct: 1
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: 5 - 2(m + 1)",
+                options: ["-2m + 3", "2m + 3", "-2m + 7", "3m + 3"],
+                correct: 0
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: (3x - 1) + (2x + 4)",
+                options: ["5x + 3", "5x - 5", "x + 3", "6x + 3"],
+                correct: 0
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: 7 - (3 - 2n)",
+                options: ["4 - 2n", "4 + 2n", "10 - 2n", "2n + 4"],
+                correct: 1
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: -(4y + 5) + 3y",
+                options: ["-y - 5", "y - 5", "-7y - 5", "-y + 5"],
+                correct: 0
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: 2x + 3(x - 1)",
+                options: ["5x - 3", "5x - 1", "5x + 3", "6x - 3"],
+                correct: 0
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: 6 - 2(a - 3) + a",
+                options: ["-a + 12", "a + 12", "3a + 12", "-a"],
+                correct: 0
+            },
+            {
+                category: "Eliminar Paréntesis",
+                question: "Simplifica: -(x + 2) - (x - 1)",
+                options: ["-2x - 1", "-2x + 1", "-2x - 3", "2x - 1"],
+                correct: 0
+            },
+
+            // TRANSFORMACIONES EN ECUACIONES EQUIVALENTES (5 preguntas)
+            {
+                category: "Ecuaciones Equivalentes",
+                question: "¿Cuál es equivalente a x + 3 = 7?",
+                options: ["x = 4", "x = 10", "x = 7 - 3", "x - 3 = 7"],
+                correct: 0
+            },
+            {
+                category: "Ecuaciones Equivalentes",
+                question: "¿Cuál es equivalente a 2x = 10?",
+                options: ["x = 5", "x = 12", "x = 20", "2x + 10 = 0"],
+                correct: 0
+            },
+            {
+                category: "Ecuaciones Equivalentes",
+                question: "Si x - 4 = 9, ¿cuál es equivalente?",
+                options: ["x = 5", "x = 13", "x + 4 = 9", "x = 9 - 4"],
+                correct: 1
+            },
+            {
+                category: "Ecuaciones Equivalentes",
+                question: "Si 3x + 2 = 11, ¿cuál es equivalente?",
+                options: ["3x = 13", "3x = 9", "x = 3", "3x = 11 - 2"],
+                correct: 1
+            },
+            {
+                category: "Ecuaciones Equivalentes",
+                question: "Si x/2 = 6, ¿cuál es equivalente?",
+                options: ["x = 3", "x = 8", "x = 12", "x = 2/6"],
+                correct: 2
+            },
+
+            // RESOLUCIÓN DE ECUACIONES SENCILLAS (15 preguntas)
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: x + 5 = 12",
+                options: ["x = 7", "x = 17", "x = 5", "x = 12"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: x - 3 = 8",
+                options: ["x = 5", "x = 11", "x = -11", "x = 24"],
+                correct: 1
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 2x = 14",
+                options: ["x = 7", "x = 12", "x = 16", "x = 28"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: x/3 = 5",
+                options: ["x = 2", "x = 8", "x = 15", "x = 5/3"],
+                correct: 2
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 3x + 2 = 11",
+                options: ["x = 3", "x = 4", "x = 13/3", "x = 9"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 5x - 1 = 14",
+                options: ["x = 2", "x = 3", "x = 13", "x = 15"],
+                correct: 1
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 2x + 3 = x + 7",
+                options: ["x = 4", "x = 10", "x = 2", "x = 5"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 4x = 2x + 6",
+                options: ["x = 2", "x = 3", "x = 6", "x = 8"],
+                correct: 1
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: x + x = 10",
+                options: ["x = 5", "x = 10", "x = 20", "x = 2"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 7 - x = 3",
+                options: ["x = 4", "x = 10", "x = -4", "x = 3"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 3x - 5 = 10",
+                options: ["x = 5", "x = 15", "x = 5/3", "x = 3"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 2(x + 1) = 10",
+                options: ["x = 4", "x = 5", "x = 8", "x = 9"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 6 = 2x",
+                options: ["x = 3", "x = 4", "x = 8", "x = 12"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: x/2 + 1 = 4",
+                options: ["x = 6", "x = 3", "x = 5", "x = 10"],
+                correct: 0
+            },
+            {
+                category: "Resolución de Ecuaciones",
+                question: "Resuelve: 5 - 2x = 1",
+                options: ["x = 2", "x = 3", "x = -2", "x = 4"],
+                correct: 0
+            },
+
+            // PLANTEAMIENTO DE ECUACIONES EN PROBLEMAS (10 preguntas)
+            {
+                category: "Problemas con Ecuaciones",
+                question: "La suma de dos números consecutivos es 25. Si x es el menor, ¿cuál es la ecuación?",
+                options: ["x + x = 25", "x + (x + 1) = 25", "2x = 25", "x + 1 = 25"],
+                correct: 1
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "Pedro tiene el doble de edad que Ana. Si Ana tiene x años y entre los dos suman 36, ¿cuál es la ecuación?",
+                options: ["2x = 36", "x + 2x = 36", "x + x = 36", "2x + 2x = 36"],
+                correct: 1
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "Un número más su triple es 20. ¿Cuál es la ecuación?",
+                options: ["x + 3 = 20", "4x = 20", "x + 3x = 20", "3x = 20"],
+                correct: 2
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "La base de un rectángulo es el doble de su altura. Si el perímetro es 30, y x es la altura, ¿cuál es la ecuación?",
+                options: ["2x + 2(2x) = 30", "x + 2x = 30", "2x = 30", "4x = 30"],
+                correct: 0
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "Tengo x euros. Si gasto 15 y me quedan 23, ¿cuál es la ecuación?",
+                options: ["x + 15 = 23", "x - 15 = 23", "15 - x = 23", "x = 38"],
+                correct: 1
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "Un padre tiene 35 años más que su hijo. Si el hijo tiene x años y entre los dos suman 59, ¿cuál es la ecuación?",
+                options: ["x + 35 = 59", "x + (x + 35) = 59", "2x + 35 = 59", "35x = 59"],
+                correct: 1
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "La mitad de un número más 8 es igual a 15. ¿Cuál es la ecuación?",
+                options: ["x/2 = 15", "x/2 + 8 = 15", "x + 8/2 = 15", "2x + 8 = 15"],
+                correct: 1
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "Si al triple de un número le resto 5, obtengo 13. ¿Cuál es la ecuación?",
+                options: ["3x + 5 = 13", "3x - 5 = 13", "3(x - 5) = 13", "x/3 - 5 = 13"],
+                correct: 1
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "Tres amigos se reparten 45 €. El segundo recibe el doble que el primero (x) y el tercero recibe 5 € más que el primero. ¿Ecuación?",
+                options: ["x + 2x + (x + 5) = 45", "3x + 5 = 45", "x + 2x = 45", "x + 2 + 5 = 45"],
+                correct: 0
+            },
+            {
+                category: "Problemas con Ecuaciones",
+                question: "Un campo rectangular es 3 veces más largo que ancho. Si x es el ancho y el perímetro es 80m, ¿ecuación?",
+                options: ["2x + 2(3x) = 80", "x + 3x = 80", "4x = 80", "3x = 80"],
+                correct: 0
+            },
+
+            // QUITAR PARÉNTESIS EN ECUACIONES (5 preguntas)
+            {
+                category: "Paréntesis en Ecuaciones",
+                question: "Elimina paréntesis: 2(x + 3) = 10",
+                options: ["2x + 3 = 10", "2x + 6 = 10", "2x + 5 = 10", "x + 6 = 10"],
+                correct: 1
+            },
+            {
+                category: "Paréntesis en Ecuaciones",
+                question: "Elimina paréntesis: 3(x - 1) = 12",
+                options: ["3x - 1 = 12", "3x - 3 = 12", "3x + 3 = 12", "x - 3 = 12"],
+                correct: 1
+            },
+            {
+                category: "Paréntesis en Ecuaciones",
+                question: "Elimina paréntesis: -(x + 4) = 7",
+                options: ["-x + 4 = 7", "-x - 4 = 7", "x - 4 = 7", "x + 4 = 7"],
+                correct: 1
+            },
+            {
+                category: "Paréntesis en Ecuaciones",
+                question: "Elimina paréntesis: 5 - (2x - 3) = 10",
+                options: ["5 - 2x - 3 = 10", "5 - 2x + 3 = 10", "3 - 2x = 10", "8 - 2x = 10"],
+                correct: 1
+            },
+            {
+                category: "Paréntesis en Ecuaciones",
+                question: "Elimina paréntesis: 2(x + 1) - 3(x - 2) = 4",
+                options: ["2x + 2 - 3x - 6 = 4", "2x + 2 - 3x + 6 = 4", "2x - 3x = 4", "5x + 8 = 4"],
+                correct: 1
+            },
+
+            // TRANSPONER TÉRMINOS (5 preguntas)
+            {
+                category: "Transposición de Términos",
+                question: "En la ecuación x + 5 = 12, ¿cómo se transpone el 5?",
+                options: ["x = 12 - 5", "x = 12 + 5", "x = 5 - 12", "x + 12 = 5"],
+                correct: 0
+            },
+            {
+                category: "Transposición de Términos",
+                question: "En la ecuación 2x = x + 7, ¿cómo se transpone la x de la derecha?",
+                options: ["2x + x = 7", "2x - x = 7", "2x = 7 - x", "x = 7"],
+                correct: 1
+            },
+            {
+                category: "Transposición de Términos",
+                question: "En la ecuación 3x - 4 = 11, ¿cómo se transpone el -4?",
+                options: ["3x = 11 - 4", "3x = 11 + 4", "3x = 4 + 11", "3x - 11 = 4"],
+                correct: 1
+            },
+            {
+                category: "Transposición de Términos",
+                question: "En la ecuación 5x = 3x + 10, al transponer 3x, queda:",
+                options: ["5x + 3x = 10", "5x - 3x = 10", "2x = 10", "8x = 10"],
+                correct: 1
+            },
+            {
+                category: "Transposición de Términos",
+                question: "En la ecuación x - 7 = 3, ¿cómo se transpone el -7?",
+                options: ["x = 3 - 7", "x = 3 + 7", "x = 7 - 3", "x + 7 = 3"],
+                correct: 1
+            },
+
+            // DESPEJAR (5 preguntas)
+            {
+                category: "Despejar Incógnitas",
+                question: "Despeja x en: 3x = 15",
+                options: ["x = 15/3", "x = 15 - 3", "x = 15 + 3", "x = 3/15"],
+                correct: 0
+            },
+            {
+                category: "Despejar Incógnitas",
+                question: "Despeja x en: x/4 = 2",
+                options: ["x = 2/4", "x = 2 - 4", "x = 2 · 4", "x = 4 - 2"],
+                correct: 2
+            },
+            {
+                category: "Despejar Incógnitas",
+                question: "Despeja y en: 2y + 3 = 11",
+                options: ["y = 11 - 3/2", "y = (11 - 3)/2", "y = 11/2 - 3", "y = 8/2"],
+                correct: 1
+            },
+            {
+                category: "Despejar Incógnitas",
+                question: "Despeja a en: 5a = 20",
+                options: ["a = 20 - 5", "a = 20/5", "a = 5/20", "a = 20 + 5"],
+                correct: 1
+            },
+            {
+                category: "Despejar Incógnitas",
+                question: "Despeja m en: m - 8 = 3",
+                options: ["m = 3 - 8", "m = 3 + 8", "m = 8 - 3", "m = 3/8"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            answered = false;
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionNumber').textContent = `Pregunta ${currentQuestionIndex + 1} de 100`;
+            document.getElementById('questionCategory').textContent = question.category;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('nextBtn').disabled = true;
+            
+            const progressPercent = ((currentQuestionIndex) / 100) * 100;
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        function selectOption(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            
+            options.forEach((option, index) => {
+                option.classList.add('disabled');
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                }
+                if (index === selectedIndex && index !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            if (selectedIndex === question.correct) {
+                score += 3;
+                correctAnswers++;
+                feedback.textContent = '✅ ¡Correcto! +3 puntos';
+                feedback.className = 'feedback correct';
+            } else {
+                score -= 1;
+                incorrectAnswers++;
+                feedback.textContent = '❌ Incorrecto. -1 punto';
+                feedback.className = 'feedback incorrect';
+            }
+            
+            updateStats();
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correctAnswers;
+            document.getElementById('incorrect').textContent = incorrectAnswers;
+            
+            const scoreElement = document.getElementById('score');
+            if (score > 0) {
+                scoreElement.className = 'stat-value score-positive';
+            } else if (score < 0) {
+                scoreElement.className = 'stat-value score-negative';
+            } else {
+                scoreElement.className = 'stat-value';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= questions.length) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('questionContainer').style.display = 'none';
+            document.getElementById('finalResults').style.display = 'block';
+            document.getElementById('progressFill').style.width = '100%';
+            
+            const percentage = ((correctAnswers / 100) * 100).toFixed(1);
+            
+            document.getElementById('finalScore').textContent = score + ' puntos';
+            document.getElementById('finalCorrect').textContent = correctAnswers;
+            document.getElementById('finalIncorrect').textContent = incorrectAnswers;
+            document.getElementById('finalPercentage').textContent = percentage + '%';
+            
+            const finalScoreElement = document.getElementById('finalScore');
+            if (score >= 200) {
+                finalScoreElement.style.color = '#28a745';
+            } else if (score >= 100) {
+                finalScoreElement.style.color = '#667eea';
+            } else {
+                finalScoreElement.style.color = '#dc3545';
+            }
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+
+        // Cargar la primera pregunta
+        loadQuestion();
+    </script>
+</body>
+</html>
